@@ -1,0 +1,14 @@
+1. Geeks for Geeks
+4. Codeforces
+2. LeetCode
+3. Codechef
+
+Q4. Find the power of p^a.
+Q5. Make fibonacci Series.
+Q6. Make Rigth Angle Triangle
+Q7. Make Triangle
+Q8. Diamond 
+Q9. Square
+Q10. reversed Triangle (IMP)
+
+TASK: Rewrite all the programs of for and while loop in do-while loop
