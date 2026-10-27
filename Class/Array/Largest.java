@@ -1,0 +1,23 @@
+package Array;
+
+public class Largest {
+	public static void main(String[] args) {
+		
+		// Constant
+		int largest = Integer.MIN_VALUE;
+		
+		// Array of 10 numbers
+		int[] numbers = {1, 20, 40, 55, 76, 22, 92};
+
+		// Get the largest number from the array
+		for (int number : numbers){
+			
+			// Check if number is greater
+			if (number > largest){
+				largest = number;
+			}
+		}
+		// Print the greatest number
+		System.out.println(largest);
+	}
+}
