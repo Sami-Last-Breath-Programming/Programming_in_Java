@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search a Character in a String &middot; Algorithm Explained</title>
+<style>
+:root{
+  --paper:#ffffff; --panel:#ffffff; --ink:#0f172a; --muted:#475569;
+  --line:#dfe6ef; --line-soft:#e8edf5; --navy:#0f2746; --blue:#1f3a5f;
+  --steel:#33517a; --accent:#2563eb; --accent-soft:#eef4ff; --accent-soft-2:#f5f8ff;
+  --error:#b91c1c; --error-soft:#fff5f5; --shadow:0 6px 16px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:#f4f7fb; color:var(--ink); line-height:1.5; padding:26px 18px 40px;
+}
+.page{max-width:980px;margin:0 auto;background:var(--paper);border:1px solid var(--line);
+  border-radius:16px;box-shadow:var(--shadow);padding:26px 40px 60px;position:relative;overflow:hidden}
+.page::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(1200px 380px at 50% -160px,rgba(37,99,235,.045),transparent 70%)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  border-bottom:1px solid var(--line-soft);padding-bottom:12px;margin-bottom:18px}
+.topbar .left{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--steel);font-weight:700}
+.pill{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);
+  background:var(--accent-soft);border:1px solid #d6e2ff;border-radius:999px;padding:5px 12px;font-weight:700}
+h1{font-size:38px;line-height:1.1;color:var(--navy);letter-spacing:-.01em;margin:2px 0 6px}
+.sub{font-size:15px;color:var(--muted);margin-bottom:6px}
+.sub a{color:var(--accent);text-decoration:none;font-weight:600}
+.sub a:hover{text-decoration:underline}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 22px}
+.badge{font-size:12px;font-weight:600;color:var(--steel);background:var(--accent-soft-2);
+  border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;
+  padding:18px 18px;box-shadow:var(--shadow)}
+.card.wide{grid-column:1 / -1}
+.card h2{font-size:15px;letter-spacing:.02em;color:var(--navy);margin-bottom:10px;
+  display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--accent);display:inline-block}
+.card p{font-size:15px;color:var(--muted)}
+.card strong{color:var(--ink)}
+.accent{background:var(--accent-soft);border-color:#d6e2ff}
+.accent h2::before{background:var(--accent)}
+.mistake{background:var(--error-soft);border-color:#f3d1d1}
+.mistake h2{color:var(--error)} .mistake h2::before{background:var(--error)}
+.mistake li{color:#7f1d1d}
+ol.steps,ul.list{margin-left:20px;display:grid;gap:7px}
+ol.steps li,ul.list li{font-size:15px;color:var(--muted)}
+ol.steps li strong,ul.list li strong{color:var(--ink)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;
+  background:#f1f5fb;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--blue)}
+pre.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;
+  background:#0f2746;color:#e8eef7;border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.6}
+pre.code .hl{color:#8fc0ff}
+/* flow */
+.flow{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.node{background:#fff;border:1px solid var(--line);border-radius:10px;
+  padding:11px 14px;font-size:14px;color:var(--ink);text-align:center;
+  animation:wave 9s ease-in-out infinite;animation-delay:calc(var(--i,0) * .85s)}
+.node.decision{background:var(--accent-soft-2);border-color:#d6e2ff}
+.node.startend{background:var(--accent-soft);border-color:#cfddff;font-weight:600;color:var(--navy)}
+.arrow{text-align:center;color:var(--steel);font-size:15px;line-height:1;padding:5px 0;
+  animation:bob 4.5s ease-in-out infinite;animation-delay:calc(var(--i,0) * .5s)}
+@keyframes wave{0%,100%{border-color:var(--line);box-shadow:none}50%{border-color:#bcd3ff;box-shadow:0 0 0 3px rgba(37,99,235,.06)}}
+@keyframes bob{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(2px);opacity:1}}
+/* array / matrix visuals */
+.visual{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px 0 4px}
+.cells{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.unit{display:flex;flex-direction:column;align-items:center;gap:3px}
+.cell{min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:8px;background:#fff;font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:15px;color:var(--ink);padding:0 6px}
+.cell.hi{background:var(--accent-soft);border-color:#9dbcff;color:var(--navy);font-weight:700;
+  animation:breathe 6s ease-in-out infinite}
+.cell.dim{opacity:.45}
+.idx{font-size:10px;color:#94a3b8;font-family:ui-monospace,Menlo,monospace}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}50%{box-shadow:0 0 0 4px rgba(37,99,235,.12)}}
+.matrix{display:flex;flex-direction:column;gap:6px;align-items:center;padding:6px 0}
+.mrow{display:flex;gap:6px}
+.matrix .cell{width:46px;min-width:46px;height:40px}
+.badge-ord{font-size:9px;color:var(--accent);font-weight:700}
+.bars{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:150px;padding:6px 0 0}
+.bar{width:34px;background:#c9d9f5;border:1px solid #9dbcff;border-bottom:none;border-radius:6px 6px 0 0;
+  display:flex;align-items:flex-start;justify-content:center;padding-top:4px;font-size:12px;color:var(--navy);
+  font-family:ui-monospace,Menlo,monospace;transition:height .4s ease}
+.bar.hi{background:var(--accent);color:#fff;border-color:var(--accent)}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+.dot.a{background:var(--accent-soft);border-color:#9dbcff}
+.dot.b{background:var(--accent);border-color:var(--accent)}
+.caption{text-align:center;font-size:12px;color:#64748b;margin-top:8px}
+.note{margin-top:16px;background:var(--navy);color:#e8eef7;border-radius:12px;padding:15px 18px;
+  font-size:14px;display:flex;gap:12px;align-items:flex-start}
+.note .k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9db6da;font-weight:700;white-space:nowrap;padding-top:1px}
+.note b{color:#fff}
+.footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  border-top:1px solid var(--line-soft);margin-top:20px;padding-top:12px;font-size:11px;
+  letter-spacing:.08em;text-transform:uppercase;color:#8aa0bf}
+.backlink{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;
+  color:var(--steel);text-decoration:none;margin-bottom:14px}
+.backlink:hover{color:var(--accent)}
+@media (max-width:760px){.grid{grid-template-columns:1fr}h1{font-size:30px}.page{padding:20px 20px 44px}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="topbar">
+    <div class="left">GeeksforGeeks &middot; DSA EXPLANATIONS</div>
+    <div class="pill">Exam Guide</div>
+  </div>
+
+  <a class="backlink" href="../Answers.html">&larr; All answers</a>
+
+  <h1>Search a Character in a String</h1>
+  <div class="sub">Plain-English algorithm walkthrough &middot; <a href="https://www.geeksforgeeks.org/problems/search-a-character-in-a-string/1" target="_blank" rel="noopener">open the problem &rarr;</a></div>
+  <div class="badges">
+    <span class="badge">GeeksforGeeks</span>
+    <span class="badge">Easy</span>
+    <span class="badge">Strings</span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>What the question asks</h2>
+      <p>Find the position of a given character in a string. Return -1 if it does not appear.</p>
+    </div>
+
+    <div class="card accent">
+      <h2>The idea in one line</h2>
+      <p><strong>Scan the string from left to right and return the first matching index.</strong></p>
+    </div>
+
+    <div class="card wide">
+      <h2>Step-by-step algorithm</h2>
+      <ol class="steps"><li>Loop <code>i</code> from 0 to the last index.</li><li>Compare the character at <code>i</code> with the target character.</li><li>If they match, return <code>i</code>.</li><li>If the loop finishes without a match, return -1.</li></ol>
+    </div>
+
+    <div class="card wide">
+      <h2>Control flow</h2>
+      <div class="flow"><div class="node startend" style="--i:0">Start: i = 0</div><div class="arrow" style="--i:0">&#8595;</div><div class="node decision" style="--i:1">For each index i</div><div class="arrow" style="--i:1">&#8595;</div><div class="node decision" style="--i:2">charAt(i) == target ?</div><div class="arrow" style="--i:2">&#8595;</div><div class="node" style="--i:3">Yes: return i</div><div class="arrow" style="--i:3">&#8595;</div><div class="node startend" style="--i:4">No match found -&gt; return -1</div></div>
+    </div>
+
+    <div class="card wide"><h2>See it move</h2><div class="cells"><div class="unit"><div class="cell">g</div><div class="idx">0</div></div><div class="unit"><div class="cell">e</div><div class="idx">1</div></div><div class="unit"><div class="cell">e</div><div class="idx">2</div></div><div class="unit"><div class="cell hi">k</div><div class="idx">3</div></div><div class="unit"><div class="cell">s</div><div class="idx">4</div></div><div class="unit"><div class="cell">f</div><div class="idx">5</div></div><div class="unit"><div class="cell">o</div><div class="idx">6</div></div><div class="unit"><div class="cell">r</div><div class="idx">7</div></div><div class="unit"><div class="cell">g</div><div class="idx">8</div></div><div class="unit"><div class="cell">e</div><div class="idx">9</div></div><div class="unit"><div class="cell">e</div><div class="idx">10</div></div><div class="unit"><div class="cell">k</div><div class="idx">11</div></div><div class="unit"><div class="cell">s</div><div class="idx">12</div></div></div><div class="caption">The first 'k' sits at index 3.</div></div>
+    <div class="legend"><span><i class="dot a"></i> highlighted step / focus</span><span><i class="dot b"></i> active element</span></div>
+
+    <div class="card wide"><h2>Walk through an example</h2><pre class="code">"geeksforgeeks", target = 'k'
+
+g(0) e(1) e(2) k(3) -> return 3</pre></div>
+
+    <div class="card mistake">
+      <h2>Common mistakes</h2>
+      <ul class="list"><li>Forgetting the -1 return when the character is absent.</li><li>Confusing case ('A' is not 'a').</li><li>Returning a boolean instead of an index.</li></ul>
+    </div>
+
+    <div class="card">
+      <h2>Time &amp; memory</h2>
+      <p><strong>Time:</strong> O(n).<br><strong>Memory:</strong> O(1).</p>
+    </div>
+  </div>
+
+  <div class="note">
+    <span class="k">Remember</span>
+    <span><b>First match wins; return -1 if the loop ends empty-handed.</b></span>
+  </div>
+
+  <div class="footer">
+    <span>DSA &middot; EXAM REVISION</span>
+    <span>GeeksforGeeks</span>
+    <span>gfg-search-a-character-in-a-string.html</span>
+  </div>
+</main>
+</body>
+</html>

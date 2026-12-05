@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeetCode & GeeksforGeeks Practice Tracker</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8f9fa; color: #333; min-height: 100vh; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { text-align: center; margin-bottom: 20px; color: #2c3e50; }
+        .tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .tab { padding: 10px 20px; background: #e9ecef; border-radius: 6px 6px 0 0; cursor: pointer; font-weight: 500; transition: 0.2s; }
+        .tab.active { background: #fff; border-bottom: 2px solid #3498db; color: #2c3e50; }
+        .tab:hover:not(.active) { background: #dee2e6; }
+        .content { background: #fff; border-radius: 0 6px 6px 6px; padding: 20px; min-height: 600px; }
+        .problem-list { display: grid; gap: 15px; }
+        .problem-card { background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 15px; transition: 0.2s; cursor: pointer; }
+        .problem-card:hover { border-color: #3498db; }
+        .problem-card.solved { background: #d5f5e3; border-color: #27ae60; }
+        .problem-card.solved .link { text-decoration: line-through; color: #7f8c8d; }
+        .problem-card input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; margin-right: 10px; }
+        .link { color: #2c3e50; text-decoration: none; font-size: 14px; }
+        .link:hover { text-decoration: underline; }
+        .platform { color: #7f8c8d; font-size: 12px; margin-top: 4px; display: block; }
+        .progress { text-align: center; margin: 20px 0; padding: 15px; background: #e9ecef; border-radius: 6px; }
+        .progress p { margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>LeetCode & GeeksforGeeks Practice Tracker</h1>
+        
+        <div class="tabs">
+            <div class="tab active" data-platform="leetcode">LeetCode</div>
+            <div class="tab" data-platform="gfg">GeeksforGeeks</div>
+        </div>
+        
+        <div class="content" id="leetcode">
+            <div class="problem-list" id="leetcode-list"></div>
+            <div class="progress">
+                <p>Progress: <span id="leetcode-progress">0</span> / <span id="leetcode-total">0</span> solved</p>
+            </div>
+        </div>
+        
+        <div class="content" id="gfg" style="display:none;">
+            <div class="problem-list" id="gfg-list"></div>
+            <div class="progress">
+                <p>Progress: <span id="gfg-progress">0</span> / <span id="gfg-total">0</span> solved</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Links data
+        const leetcodeLinks = [
+            "https://leetcode.com/problems/add-strings/description/",
+            "https://leetcode.com/problems/assign-cookies/description/",
+            "https://leetcode.com/problems/concatenation-of-array/",
+            "https://leetcode.com/problems/defanging-an-ip-address/description/",
+            "https://leetcode.com/problems/flipping-an-image/description/",
+            "https://leetcode.com/problems/height-checker/description/",
+            "https://leetcode.com/problems/length-of-last-word/",
+            "https://leetcode.com/problems/lucky-numbers-in-a-matrix/description/",
+            "https://leetcode.com/problems/matrix-diagonal-sum/",
+            "https://leetcode.com/problems/missing-number/",
+            "https://leetcode.com/problems/move-zeroes/",
+            "https://leetcode.com/problems/remove-duplicates-from-sorted-array/submissions/1352939360/",
+            "https://leetcode.com/problems/reverse-string/",
+            "https://leetcode.com/problems/richest-customer-wealth/",
+            "https://leetcode.com/problems/rotate-image/",
+            "https://leetcode.com/problems/running-sum-of-1d-array/description/",
+            "https://leetcode.com/problems/sort-array-by-parity/description/",
+            "https://leetcode.com/problems/spiral-matrix/",
+            "https://leetcode.com/problems/squares-of-a-sorted-array/",
+            "https://leetcode.com/problems/toeplitz-matrix/description/",
+            "https://leetcode.com/problems/transpose-matrix/",
+            "https://leetcode.com/problems/valid-anagram/description/"
+        ];
+
+        const gfgLinks = [
+            "https://www.geeksforgeeks.org/dsa/find-second-largest-element-array/",
+            "https://www.geeksforgeeks.org/dsa/program-print-numbers-columns-wise/",
+            "https://www.geeksforgeeks.org/java/print-2-d-array-matrix-java/",
+            "https://www.geeksforgeeks.org/problems/boundary-traversal-of-matrix-1587115620/1",
+            "https://www.geeksforgeeks.org/problems/bubble-sort/1",
+            "https://www.geeksforgeeks.org/problems/count-odd-even/1",
+            "https://www.geeksforgeeks.org/problems/insertion-sort/1",
+            "https://www.geeksforgeeks.org/problems/kth-smallest-element5635/1",
+            "https://www.geeksforgeeks.org/problems/largest-element-in-array4009/1",
+            "https://www.geeksforgeeks.org/problems/reverse-an-array/1",
+            "https://www.geeksforgeeks.org/problems/row-sum-in-a-matrix/1",
+            "https://www.geeksforgeeks.org/problems/search-a-character-in-a-string/1",
+            "https://www.geeksforgeeks.org/problems/search-an-element-in-an-array-1587115621/1",
+            "https://www.geeksforgeeks.org/problems/selection-sort/1",
+            "https://www.geeksforgeeks.org/problems/sum-of-upper-and-lower-triangles-1587115621/1",
+            "https://www.geeksforgeeks.org/problems/toggle-case/1"
+        ];
+
+        let leetcodeState = JSON.parse(localStorage.getItem('lcProgress')) || {};
+        let gfgState = JSON.parse(localStorage.getItem('gfgProgress')) || {};
+
+        function renderPlatform(links, state, listId, progressId, totalId, platform) {
+            const list = document.getElementById(listId);
+            list.innerHTML = '';
+            let solved = 0;
+            let total = links.length;
+
+            links.forEach((link, index) => {
+                const key = link;
+                const isSolved = state[key] === true;
+                if (isSolved) solved++;
+
+                const card = document.createElement('div');
+                card.className = `problem-card ${isSolved ? 'solved' : ''}`;
+                card.innerHTML = `
+                    <input type="checkbox" ${isSolved ? 'checked' : ''} onchange="toggleSolve('${platform}', '${link}')">
+                    <a class="link" href="${link}" target="_blank">${link}</a>
+                    <div class="platform">${platform}</div>
+                `;
+                list.appendChild(card);
+            });
+
+            document.getElementById(progressId).innerText = solved;
+            document.getElementById(totalId).innerText = total;
+        }
+
+        function toggleSolve(platform, link) {
+            const isLeetCode = platform === 'lc' || platform === 'LeetCode';
+            if (isLeetCode) {
+                leetcodeState[link] = !leetcodeState[link];
+                localStorage.setItem('lcProgress', JSON.stringify(leetcodeState));
+                renderPlatform(leetcodeLinks, leetcodeState, 'leetcode-list', 'leetcode-progress', 'leetcode-total', 'LeetCode');
+            } else {
+                gfgState[link] = !gfgState[link];
+                localStorage.setItem('gfgProgress', JSON.stringify(gfgState));
+                renderPlatform(gfgLinks, gfgState, 'gfg-list', 'gfg-progress', 'gfg-total', 'GeeksforGeeks');
+            }
+        }
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('leetcode').style.display = tab.dataset.platform === 'leetcode' ? 'block' : 'none';
+                document.getElementById('gfg').style.display = tab.dataset.platform === 'gfg' ? 'block' : 'none';
+            });
+        });
+
+        // Initial render
+        renderPlatform(leetcodeLinks, leetcodeState, 'leetcode-list', 'leetcode-progress', 'leetcode-total', 'LeetCode');
+        renderPlatform(gfgLinks, gfgState, 'gfg-list', 'gfg-progress', 'gfg-total', 'GeeksforGeeks');
+    </script>
+</body>
+</html>
